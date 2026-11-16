@@ -122,7 +122,7 @@ fn build_user(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.bui
     const zig_pkgs_dep = b.dependency("zig_pkgs", .{
         .target = target,
         .optimize = optimize,
-        .include = .libbpf,
+        .include = &[_]zig_pkgs.Artifact{ .libbpf, .argp },
     });
     const root_module = b.createModule(.{
         .target = target,
@@ -130,6 +130,7 @@ fn build_user(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.bui
         .link_libc = true,
     });
     root_module.linkLibrary(zig_pkgs_dep.artifact("bpf"));
+    root_module.linkLibrary(zig_pkgs_dep.artifact("argp"));
     if (skeleton_header) |p| {
         root_module.addIncludePath(p.dirname());
     }
