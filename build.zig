@@ -27,7 +27,8 @@ fn build_bpf(b: *std.Build, target: std.Build.ResolvedTarget, src_paths: []const
     };
     const family = target.result.cpu.arch.family();
     const arch = switch (family) {
-        .arm, .aarch64, .x86, .powerpc, .s390x => @tagName(family),
+        .arm, .x86, .powerpc, .s390x => @tagName(family),
+        .aarch64 => "arm64",
         else => std.debug.panic("Arch family {} is not supported!", .{family}),
     };
 
