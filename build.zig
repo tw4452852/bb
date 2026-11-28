@@ -122,7 +122,6 @@ fn build_bpftool(b: *std.Build) *std.Build.Step.Compile {
     root_module.addIncludePath(src_dep.path("include"));
 
     const bin = b.addExecutable(.{ .name = "bpftool", .root_module = root_module });
-    b.installArtifact(bin);
     return bin;
 }
 
