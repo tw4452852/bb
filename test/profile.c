@@ -80,6 +80,7 @@ static struct env {
 	bool include_idle;
 	int cpu;
 	bool folded;
+	char *custom_btf;
 } env = {
 	.stack_storage_size = 1024,
 	.perf_max_stack_depth = 127,
@@ -87,6 +88,7 @@ static struct env {
 	.freq = 1,
 	.sample_freq = 49,
 	.cpu = -1,
+	.custom_btf = NULL,
 };
 
 const char *argp_program_version = "profile 0.1";
@@ -124,6 +126,7 @@ static const struct argp_option opts[] = {
 	{ "perf-max-stack-depth", OPT_PERF_MAX_STACK_DEPTH,
 	  "PERF-MAX-STACK-DEPTH", 0, "the limit for both kernel and user stack traces (default 127)", 0 },
 	{ "verbose", 'v', NULL, 0, "Verbose debug output", 0 },
+	{ "btf", 'b', "BTF", 0, "Customized BTF", 0 },
 	{ NULL, 'h', NULL, OPTION_HIDDEN, "Show the full help", 0 },
 	{},
 };
@@ -139,6 +142,9 @@ static error_t parse_arg(int key, char *arg, struct argp_state *state)
 	int ret;
 
 	switch (key) {
+	case 'b':
+		env.custom_btf = strdup(arg);
+		break;
 	case 'h':
 		argp_state_help(state, stderr, ARGP_HELP_STD_HELP);
 		break;
@@ -594,7 +600,10 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	obj = profile_bpf__open();
+	LIBBPF_OPTS(bpf_object_open_opts, opts,
+	    .btf_custom_path = env.custom_btf,
+	);
+	obj = profile_bpf__open_opts(&opts);
 	if (!obj) {
 		fprintf(stderr, "failed to open BPF object\n");
 		return 1;
