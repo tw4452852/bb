@@ -27,3 +27,9 @@ jobs:
       - run: zig build -Dtarget=x86_64-linux-gnu -Dbpf=./test/profile.bpf.c -Duser=./test/profile.c -Duser=./test/trace_helpers.c -Duser=./test/uprobe_helpers.c
       - run: zig build -Dtarget=aarch64-linux-musl -Dbpf=./test/profile.bpf.c -Duser=./test/profile.c -Duser=./test/trace_helpers.c -Duser=./test/uprobe_helpers.c
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-artifact
+          path: ./zig-out
+          retention-days: 1
+
