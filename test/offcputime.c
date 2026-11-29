@@ -27,6 +27,7 @@ static struct env {
 	long state;
 	int duration;
 	bool verbose;
+	char *custom_btf;
 } env = {
 	.stack_storage_size = 1024,
 	.perf_max_stack_depth = 127,
@@ -34,6 +35,7 @@ static struct env {
 	.max_block_time = -1,
 	.state = -1,
 	.duration = 99999999,
+	.custom_btf = NULL,
 };
 
 const char *argp_program_version = "offcputime 0.1";
@@ -76,6 +78,7 @@ static const struct argp_option opts[] = {
 	  "the amount of time in microseconds under which we store traces (default U64_MAX)", 0 },
 	{ "state", OPT_STATE, "STATE", 0, "filter on this thread state bitmask (eg, 2 == TASK_UNINTERRUPTIBLE) see include/linux/sched.h", 0 },
 	{ "verbose", 'v', NULL, 0, "Verbose debug output", 0 },
+	{ "btf", 'b', "BTF", 0, "Customized BTF", 0 },
 	{ NULL, 'h', NULL, OPTION_HIDDEN, "Show the full help", 0 },
 	{},
 };
@@ -86,6 +89,9 @@ static error_t parse_arg(int key, char *arg, struct argp_state *state)
 	int ret;
 
 	switch (key) {
+	case 'b':
+		env.custom_btf = strdup(arg);
+		break;
 	case 'h':
 		argp_state_help(state, stderr, ARGP_HELP_STD_HELP);
 		break;
@@ -353,7 +359,10 @@ int main(int argc, char **argv)
 
 	libbpf_set_print(libbpf_print_fn);
 
-	obj = offcputime_bpf__open();
+	LIBBPF_OPTS(bpf_object_open_opts, opts,
+	    .btf_custom_path = env.custom_btf,
+	);
+	obj = offcputime_bpf__open_opts(&opts);
 	if (!obj) {
 		fprintf(stderr, "failed to open BPF object\n");
 		return 1;
