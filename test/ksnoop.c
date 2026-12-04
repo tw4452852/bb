@@ -38,6 +38,7 @@ static bool verbose = false;
 static __u32 filter_pid;
 static bool stack_mode;
 
+static char *custom_btf;
 
 static void __p(enum log_level level, char *level_str, char *fmt, ...)
 {
@@ -345,7 +346,11 @@ static struct btf *get_btf(const char *name)
 		name && strlen(name) > 0 ? name : "vmlinux");
 
 	if (!vmlinux_btf) {
-		vmlinux_btf = btf__load_vmlinux_btf();
+		if (custom_btf) {
+			vmlinux_btf = btf__parse(custom_btf, NULL);
+		} else {
+			vmlinux_btf = btf__load_vmlinux_btf();
+		}
 		if (!vmlinux_btf) {
 			err = -errno;
 			p_err("No BTF, cannot determine type info: %s", strerror(-err));
@@ -852,10 +857,19 @@ static int cmd_trace(int argc, char **argv)
 	if (nr_traces < 0)
 		return nr_traces;
 
-	skel = ksnoop_bpf__open_and_load();
+	LIBBPF_OPTS(bpf_object_open_opts, opts,
+	    .btf_custom_path = custom_btf,
+	);
+	skel = ksnoop_bpf__open_opts(&opts);
 	if (!skel) {
 		ret = -errno;
+		p_err("Could not open ksnoop BPF: %s", strerror(-ret));
+		return 1;
+	}
+	ret = ksnoop_bpf__load(skel);
+	if (ret) {
 		p_err("Could not load ksnoop BPF: %s", strerror(-ret));
+		ksnoop_bpf__destroy(skel);
 		return 1;
 	}
 
@@ -963,9 +977,12 @@ int main(int argc, char *argv[])
 
 	bin_name = argv[0];
 
-	while ((opt = getopt_long(argc, argv, "dvhp:P:sV", options,
+	while ((opt = getopt_long(argc, argv, "dvhp:P:sVb:", options,
 				  NULL)) >= 0) {
 		switch (opt) {
+		case 'b':
+			custom_btf = strdup(optarg);
+			break;
 		case 'd':
 			verbose = true;
 			log_level = DEBUG;
@@ -996,7 +1013,7 @@ int main(int argc, char *argv[])
 		usage();
 	argc -= optind;
 	argv += optind;
-	if (argc < 0)
+	if (argc <= 0)
 		usage();
 
 	libbpf_set_print(libbpf_print_fn);
