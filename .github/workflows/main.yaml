@@ -23,9 +23,11 @@ jobs:
       - run: zig build --release=small --prefix zig-out/x86_64-linux-musl -Dtarget=x86_64-linux-musl -Dbpf=./test/bootstrap.bpf.c -Duser=./test/bootstrap.c
       - run: zig build --release=small --prefix zig-out/x86_64-linux-musl -Dtarget=x86_64-linux-musl -Dbpf=./test/profile.bpf.c -Duser=./test/profile.c -Duser=./test/trace_helpers.c -Duser=./test/uprobe_helpers.c
       - run: zig build --release=small --prefix zig-out/x86_64-linux-musl -Dtarget=x86_64-linux-musl -Dbpf=./test/offcputime.bpf.c -Duser=./test/offcputime.c -Duser=./test/trace_helpers.c -Duser=./test/uprobe_helpers.c
+      - run: zig build --release=small --prefix zig-out/x86_64-linux-musl -Dtarget=x86_64-linux-musl -Dbpf=./test/ksnoop.bpf.c -Duser=./test/ksnoop.c
       - run: zig build --release=small --prefix zig-out/aarch64-linux-musl -Dtarget=aarch64-linux-musl -Dbpf=./test/bootstrap.bpf.c -Duser=./test/bootstrap.c
       - run: zig build --release=small --prefix zig-out/aarch64-linux-musl -Dtarget=aarch64-linux-musl -Dbpf=./test/profile.bpf.c -Duser=./test/profile.c -Duser=./test/trace_helpers.c -Duser=./test/uprobe_helpers.c
       - run: zig build --release=small --prefix zig-out/aarch64-linux-musl -Dtarget=aarch64-linux-musl -Dbpf=./test/offcputime.bpf.c -Duser=./test/offcputime.c -Duser=./test/trace_helpers.c -Duser=./test/uprobe_helpers.c
+      - run: zig build --release=small --prefix zig-out/aarch64-linux-musl -Dtarget=aarch64-linux-musl -Dbpf=./test/ksnoop.bpf.c -Duser=./test/ksnoop.c
 
       - uses: actions/upload-artifact@v4
         with:
